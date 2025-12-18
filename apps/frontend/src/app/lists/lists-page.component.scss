@@ -1,0 +1,30 @@
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 0;
+}
+
+.search {
+  flex: 1 1 auto;
+}
+
+.empty {
+  color: #666;
+  margin: 16px 0;
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+}
+
+.tab-icon {
+  margin-right: 6px;
+}
+
+.template-icon {
+  margin-right: 6px;
+  vertical-align: middle;
+}
+

@@ -1,0 +1,10 @@
+node_modules
+apps/*/node_modules
+apps/*/dist
+apps/*/coverage
+coverage
+.git
+.idea
+*.log
+.DS_Store
+

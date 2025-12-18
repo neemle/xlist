@@ -1,0 +1,21 @@
+.page {
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+mat-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.full-width {
+  width: 100%;
+}
+

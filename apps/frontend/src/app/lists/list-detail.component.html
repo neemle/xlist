@@ -1,0 +1,98 @@
+<div class="header">
+  <button mat-button (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon>
+    Back
+  </button>
+
+  <span class="spacer"></span>
+
+  @if (list()?.isTemplate !== true) {
+    <button mat-icon-button (click)="exportPdf()" [disabled]="!list()" aria-label="Export PDF" matTooltip="Export PDF">
+      <mat-icon>picture_as_pdf</mat-icon>
+    </button>
+  }
+</div>
+
+@if (list()) {
+  <h2 class="title">
+    @if (list()?.isTemplate) {
+      <mat-icon aria-hidden="true" class="template-icon">layers</mat-icon>
+    }
+    {{ list()?.title }}
+  </h2>
+
+  <div class="controls">
+    <mat-form-field appearance="outline" class="search">
+      <mat-label>Search items</mat-label>
+      <input matInput [formControl]="searchControl" placeholder="Search in this list" />
+      <button mat-icon-button matSuffix (click)="searchControl.setValue('')" aria-label="Clear" [disabled]="!searchControl.value">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <button mat-stroked-button (click)="toggleMultiSelect()">
+      <mat-icon>{{ multiSelectMode() ? 'close' : 'check_box' }}</mat-icon>
+      {{ multiSelectMode() ? 'Exit select' : 'Select' }}
+    </button>
+  </div>
+
+  @if (multiSelectMode()) {
+    <div class="extract-bar">
+      <span>{{ selectedCount() }} selected</span>
+      <span class="spacer"></span>
+      <button mat-button (click)="extractToTemplate()" [disabled]="selectedCount() === 0">Extract to template</button>
+      <button mat-flat-button color="primary" (click)="extractToList()" [disabled]="selectedCount() === 0">
+        Extract to list
+      </button>
+    </div>
+  }
+
+  <form class="new-item" (submit)="onNewItemSubmit($event)">
+    <mat-form-field appearance="outline" class="new-item-input">
+      <mat-label>New item</mat-label>
+      <input matInput [formControl]="newItemControl" placeholder="Add an item" />
+    </mat-form-field>
+    <button mat-flat-button color="primary" type="submit" [disabled]="newItemControl.invalid || adding()">
+      {{ adding() ? 'Adding…' : 'Add' }}
+    </button>
+  </form>
+
+  @if (filteredItems().length === 0) {
+    <p class="empty">No items.</p>
+  } @else {
+    <mat-list>
+      @for (item of filteredItems(); track item.id) {
+        <mat-list-item>
+          <div class="item-row">
+            @if (multiSelectMode()) {
+              <mat-checkbox
+                [checked]="isSelected(item.id)"
+                (change)="toggleSelected(item.id)"
+                aria-label="Select"
+              ></mat-checkbox>
+            }
+
+            <mat-checkbox
+              [checked]="item.isChecked"
+              (change)="setChecked(item, $event.checked)"
+              aria-label="Checked"
+            ></mat-checkbox>
+
+            <span class="item-text" [class.checked]="item.isChecked">{{ item.text }}</span>
+
+            <span class="spacer"></span>
+
+            <button mat-icon-button (click)="editItem(item)" aria-label="Edit" matTooltip="Edit">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="deleteItem(item)" aria-label="Delete" matTooltip="Delete">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </mat-list-item>
+      }
+    </mat-list>
+  }
+} @else {
+  <p class="empty">Loading…</p>
+}

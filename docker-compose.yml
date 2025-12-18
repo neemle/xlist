@@ -1,0 +1,16 @@
+services:
+  backend:
+    build:
+      context: .
+    environment:
+      PORT: "3000"
+      DB_PATH: "/app/data/xlist.sqlite"
+      JWT_SECRET: "change-me"
+      JWT_EXPIRES_IN: "24h"
+    ports:
+      - "3005:3000"
+    volumes:
+      - sqlite_data:/app/data
+
+volumes:
+  sqlite_data:

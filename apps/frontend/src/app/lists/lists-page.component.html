@@ -1,0 +1,142 @@
+<mat-tab-group>
+  <mat-tab label="Lists">
+    <div class="toolbar">
+      <mat-form-field appearance="outline" class="search">
+        <mat-label>Search lists</mat-label>
+        <input matInput [formControl]="listsSearchControl" placeholder="e.g. Groceries" />
+        <button mat-icon-button matSuffix (click)="clearSearch(false)" aria-label="Clear" [disabled]="!listsSearchControl.value">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" (click)="createList()">
+        <mat-icon>add</mat-icon>
+        New list
+      </button>
+    </div>
+
+    @if (listsLoading()) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    @if (lists().length === 0) {
+      <p class="empty">No lists yet. Create one to get started.</p>
+    } @else {
+      <mat-list>
+        @for (list of lists(); track list.id) {
+          <mat-list-item (click)="openList(list.id)">
+            <div matListItemTitle>{{ list.title }}</div>
+            <div matListItemLine>Updated {{ list.updatedAt | date: 'short' }}</div>
+
+            <div matListItemMeta class="actions">
+              <button
+                mat-icon-button
+                (click)="$event.stopPropagation()"
+                [matMenuTriggerFor]="listActionsMenu"
+                [matMenuTriggerData]="{ list: list }"
+                aria-label="List actions"
+                matTooltip="Actions"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+            </div>
+          </mat-list-item>
+        }
+      </mat-list>
+
+      <mat-menu #listActionsMenu="matMenu">
+        <ng-template matMenuContent let-list="list">
+          <button mat-menu-item (click)="exportList($event, list)" aria-label="Export PDF">
+            <mat-icon>picture_as_pdf</mat-icon>
+            <span>Export PDF</span>
+          </button>
+          <button mat-menu-item (click)="copyToTemplate($event, list)" aria-label="Copy to template">
+            <mat-icon>content_copy</mat-icon>
+            <span>Copy to template</span>
+          </button>
+          <button mat-menu-item (click)="moveToTemplate($event, list)" aria-label="Move to template">
+            <mat-icon>drive_file_move</mat-icon>
+            <span>Move to template</span>
+          </button>
+          <button mat-menu-item (click)="editList($event, list)" aria-label="Edit">
+            <mat-icon>edit</mat-icon>
+            <span>Edit</span>
+          </button>
+          <button mat-menu-item (click)="deleteList($event, list)" aria-label="Delete">
+            <mat-icon>delete</mat-icon>
+            <span>Delete</span>
+          </button>
+        </ng-template>
+      </mat-menu>
+    }
+  </mat-tab>
+
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <mat-icon class="tab-icon">layers</mat-icon>
+      Templates
+    </ng-template>
+
+    <div class="toolbar">
+      <mat-form-field appearance="outline" class="search">
+        <mat-label>Search templates</mat-label>
+        <input matInput [formControl]="templatesSearchControl" placeholder="e.g. Weekly routine" />
+        <button
+          mat-icon-button
+          matSuffix
+          (click)="clearSearch(true)"
+          aria-label="Clear"
+          [disabled]="!templatesSearchControl.value"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+    </div>
+
+    @if (templatesLoading()) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    @if (templates().length === 0) {
+      <p class="empty">No templates yet. Copy or extract items to create one.</p>
+    } @else {
+      <mat-list>
+        @for (template of templates(); track template.id) {
+          <mat-list-item (click)="openList(template.id)">
+            <div matListItemTitle>
+              <mat-icon class="template-icon" aria-hidden="true">layers</mat-icon>
+              {{ template.title }}
+            </div>
+            <div matListItemLine>Updated {{ template.updatedAt | date: 'short' }}</div>
+
+            <div matListItemMeta class="actions">
+              <button
+                mat-icon-button
+                (click)="$event.stopPropagation()"
+                [matMenuTriggerFor]="templateActionsMenu"
+                [matMenuTriggerData]="{ template: template }"
+                aria-label="Template actions"
+                matTooltip="Actions"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+            </div>
+          </mat-list-item>
+        }
+      </mat-list>
+
+      <mat-menu #templateActionsMenu="matMenu">
+        <ng-template matMenuContent let-template="template">
+          <button mat-menu-item (click)="createListFromTemplate($event, template)" aria-label="Create list from template">
+            <mat-icon>playlist_add</mat-icon>
+            <span>Create list from template</span>
+          </button>
+          <button mat-menu-item (click)="deleteList($event, template)" aria-label="Delete">
+            <mat-icon>delete</mat-icon>
+            <span>Delete</span>
+          </button>
+        </ng-template>
+      </mat-menu>
+    }
+  </mat-tab>
+</mat-tab-group>
