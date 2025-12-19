@@ -14,14 +14,6 @@ function readStringField(record: Record<string, unknown>, field: string): string
   return value;
 }
 
-function readColumns(value: Record<string, unknown>): unknown[] {
-  const columns = value['columns'];
-  if (!Array.isArray(columns)) {
-    throw new Error('Expected columns array');
-  }
-  return columns;
-}
-
 function readCanvas(value: Record<string, unknown>): unknown[] {
   const canvas = value['canvas'];
   if (!Array.isArray(canvas)) {
@@ -43,8 +35,8 @@ describe(`${PdfService.name} (checkbox rendering)`, () => {
   it('renders checkboxes using canvas shapes (font-independent)', () => {
     const list: ApiList = { id: 'l', title: 'Groceries', isTemplate: false, createdAt: '', updatedAt: '' };
     const items: ApiListItem[] = [
-      { id: 'i1', listId: 'l', text: 'Milk', isChecked: true, createdAt: '', updatedAt: '' },
-      { id: 'i2', listId: 'l', text: 'Bread', isChecked: false, createdAt: '', updatedAt: '' },
+      { id: 'i1', listId: 'l', text: 'Milk', count: 2, isChecked: true, createdAt: '', updatedAt: '' },
+      { id: 'i2', listId: 'l', text: 'Bread', count: 1, isChecked: false, createdAt: '', updatedAt: '' },
     ];
 
     const doc = service.buildDocumentDefinition(list, items, '2025-01-01');
@@ -54,29 +46,52 @@ describe(`${PdfService.name} (checkbox rendering)`, () => {
       throw new Error('Expected content array');
     }
 
-    const itemLines = content.filter((value): value is Record<string, unknown> => isRecord(value) && Array.isArray(value['columns']));
-    expect(itemLines.length).toBe(items.length);
+    const table = content.find((value): value is Record<string, unknown> => isRecord(value) && isRecord(value['table']));
+    if (!table || !isRecord(table['table'])) {
+      throw new Error('Expected table');
+    }
+    const bodyValue = table['table']['body'];
+    if (!Array.isArray(bodyValue)) {
+      throw new Error('Expected table body array');
+    }
 
-    itemLines.forEach((line, index) => {
-      const columns = readColumns(line);
-      expect(columns.length).toBe(2);
-      const checkboxColumn = columns[0];
-      const textColumn = columns[1];
+    const itemRows = bodyValue.slice(1);
+    expect(itemRows.length).toBe(items.length);
 
-      if (!isRecord(checkboxColumn)) {
-        throw new Error('Expected checkbox column object');
+    itemRows.forEach((row, index) => {
+      if (!Array.isArray(row)) {
+        throw new Error('Expected table row array');
       }
-      if (!isRecord(textColumn)) {
-        throw new Error('Expected text column object');
+      expect(row.length).toBe(4);
+
+      const checkboxCell = row[0];
+      const textCell = row[1];
+      const countCell = row[2];
+      const doneCell = row[3];
+
+      if (!isRecord(checkboxCell)) {
+        throw new Error('Expected checkbox cell object');
+      }
+      if (!isRecord(textCell)) {
+        throw new Error('Expected text cell object');
+      }
+      if (!isRecord(countCell)) {
+        throw new Error('Expected count cell object');
+      }
+      if (!isRecord(doneCell)) {
+        throw new Error('Expected done cell object');
       }
 
-      expect(readStringField(textColumn, 'text')).toBe(items[index]?.text ?? '');
+      const expectedItem = items[index];
+      expect(readStringField(textCell, 'text')).toBe(expectedItem?.text ?? '');
+      expect(readStringField(countCell, 'text')).toBe(String(expectedItem?.count ?? 0));
+      expect(readStringField(doneCell, 'text')).toBe('');
 
-      const canvasElements = readCanvas(checkboxColumn).filter(isRecord);
+      const canvasElements = readCanvas(checkboxCell).filter(isRecord);
       const types = canvasElements.map((el) => readStringField(el, 'type'));
       expect(types.includes('rect')).toBe(true);
 
-      const shouldBeChecked = items[index]?.isChecked === true;
+      const shouldBeChecked = expectedItem?.isChecked === true;
       expect(types.includes('polyline')).toBe(shouldBeChecked);
     });
   });

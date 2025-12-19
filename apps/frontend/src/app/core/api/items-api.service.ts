@@ -6,6 +6,7 @@ import type { ApiList, ApiListItem } from './api-types';
 
 export interface UpdateItemRequest {
   text?: string;
+  count?: number;
   isChecked?: boolean;
 }
 
@@ -30,8 +31,8 @@ export class ItemsApiService {
     return this.http.get<ApiListItem[]>(`${this.apiBaseUrl}/lists/${encodeURIComponent(listId)}/items`);
   }
 
-  createItem(listId: string, text: string): Observable<ApiListItem> {
-    return this.http.post<ApiListItem>(`${this.apiBaseUrl}/lists/${encodeURIComponent(listId)}/items`, { text });
+  createItem(listId: string, text: string, count: number): Observable<ApiListItem> {
+    return this.http.post<ApiListItem>(`${this.apiBaseUrl}/lists/${encodeURIComponent(listId)}/items`, { text, count });
   }
 
   updateItem(id: string, input: UpdateItemRequest): Observable<ApiListItem> {
@@ -56,4 +57,3 @@ export class ItemsApiService {
     return this.http.post<ApiList>(`${this.apiBaseUrl}/items/extract-to-list`, input);
   }
 }
-

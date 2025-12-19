@@ -1,4 +1,4 @@
-import { IsBoolean, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class UpdateListItemDto {
   @IsOptional()
@@ -8,7 +8,12 @@ export class UpdateListItemDto {
   text?: string;
 
   @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(9999)
+  count?: number;
+
+  @IsOptional()
   @IsBoolean()
   isChecked?: boolean;
 }
-

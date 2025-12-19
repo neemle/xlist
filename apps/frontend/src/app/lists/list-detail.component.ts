@@ -1,5 +1,5 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, type ValidatorFn, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -18,6 +18,16 @@ import { ListsApiService } from '../core/api/lists-api.service';
 import { PdfService } from '../pdf/pdf.service';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 import { TextPromptDialogComponent } from '../shared/text-prompt-dialog.component';
+
+function integerValidator(): ValidatorFn {
+  return (control) => {
+    const value: unknown = control.value;
+    if (typeof value !== 'number' || !Number.isInteger(value)) {
+      return { integer: true };
+    }
+    return null;
+  };
+}
 
 @Component({
   selector: 'xlist-list-detail',
@@ -55,6 +65,11 @@ export class ListDetailComponent {
   readonly newItemControl = new FormControl<string>('', {
     nonNullable: true,
     validators: [Validators.required],
+  });
+
+  readonly newItemCountControl = new FormControl<number>(1, {
+    nonNullable: true,
+    validators: [Validators.required, Validators.min(1), Validators.max(9999), integerValidator()],
   });
 
   readonly searchControl = new FormControl<string>('', { nonNullable: true });
@@ -121,14 +136,16 @@ export class ListDetailComponent {
   addItem(): void {
     const list = this.list();
     const text = this.newItemControl.value.trim();
-    if (!list || !text || this.adding()) {
+    const count = this.newItemCountControl.value;
+    if (!list || !text || this.adding() || this.newItemControl.invalid || this.newItemCountControl.invalid) {
       this.newItemControl.markAsTouched();
+      this.newItemCountControl.markAsTouched();
       return;
     }
     this.adding.set(true);
 
     this.itemsApi
-      .createItem(list.id, text)
+      .createItem(list.id, text, count)
       .pipe(
         switchMap(() => this.itemsApi.getItems(list.id)),
         finalize(() => this.adding.set(false)),
@@ -138,6 +155,7 @@ export class ListDetailComponent {
         next: (items) => {
           this.items.set(items);
           this.newItemControl.setValue('');
+          this.newItemCountControl.setValue(1);
         },
         error: () => {
           // Error via interceptor.
@@ -148,6 +166,36 @@ export class ListDetailComponent {
   setChecked(item: ApiListItem, checked: boolean): void {
     this.itemsApi
       .updateItem(item.id, { isChecked: checked })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => {
+          this.items.update((items) => items.map((i) => (i.id === updated.id ? updated : i)));
+        },
+        error: () => {
+          // Error via interceptor.
+        },
+      });
+  }
+
+  setCount(item: ApiListItem, value: string): void {
+    const trimmed = value.trim();
+    if (!/^\d+$/.test(trimmed)) {
+      this.snackBar.open('Count must be an integer ≥ 1', 'Dismiss', { duration: 2500 });
+      return;
+    }
+
+    const parsed = Number.parseInt(trimmed, 10);
+    if (!Number.isFinite(parsed) || parsed < 1 || parsed > 9999) {
+      this.snackBar.open('Count must be between 1 and 9999', 'Dismiss', { duration: 2500 });
+      return;
+    }
+
+    if (parsed === item.count) {
+      return;
+    }
+
+    this.itemsApi
+      .updateItem(item.id, { count: parsed })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updated) => {

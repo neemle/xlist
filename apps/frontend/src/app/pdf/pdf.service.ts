@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import type { CanvasElement, Column, Content, ContentColumns, TDocumentDefinitions } from 'pdfmake/interfaces';
+import type { CanvasElement, Content, ContentTable, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces';
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 import type { ApiList, ApiListItem } from '../core/api/api-types';
@@ -30,16 +30,13 @@ export class PdfService {
   }
 
   buildDocumentDefinition(list: ApiList, items: ApiListItem[], date: string): TDocumentDefinitions {
-    const lines: Content[] = items.map((item) => this.buildItemLine(item));
-
     return {
       pageSize: 'A4',
       pageOrientation: 'portrait',
       content: [
         { text: list.title, fontSize: 18, bold: true, margin: [0, 0, 0, 4] },
         { text: `Date: ${date}`, fontSize: 10, color: '#555555', margin: [0, 0, 0, 12] },
-        ...lines,
-        { text: '☑☐', opacity: 0, absolutePosition: { x: 0, y: 0 } },
+        this.buildItemsTable(items),
       ],
       defaultStyle: {
         fontSize: 12,
@@ -47,22 +44,34 @@ export class PdfService {
     };
   }
 
-  private buildItemLine(item: ApiListItem): ContentColumns {
-    const checkbox: Column = {
-      width: 14,
-      canvas: this.checkboxCanvas(item.isChecked),
-      margin: [0, 2, 0, 0],
-    };
+  private buildItemsTable(items: ApiListItem[]): ContentTable {
+    const headerRow: TableCell[] = [
+      { text: '', bold: true },
+      { text: 'Item', bold: true },
+      { text: 'Count needed', bold: true, alignment: 'right' },
+      { text: 'Count done', bold: true, alignment: 'right' },
+    ];
 
-    const text: Column = {
-      text: item.text,
-      margin: [0, 0, 0, 0],
-    };
+    const body: TableCell[][] = [
+      headerRow,
+      ...items.map((item): TableCell[] => [
+        {
+          canvas: this.checkboxCanvas(item.isChecked),
+          margin: [0, 2, 0, 0],
+        },
+        { text: item.text },
+        { text: String(item.count), alignment: 'right' },
+        { text: '' },
+      ]),
+    ];
 
     return {
-      columns: [checkbox, text],
-      columnGap: 8,
-      margin: [0, 2, 0, 2],
+      table: {
+        headerRows: 1,
+        widths: [14, '*', 80, 80],
+        heights: 22,
+        body,
+      },
     };
   }
 

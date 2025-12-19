@@ -18,6 +18,6 @@ export const appConfig: ApplicationConfig = {
     provideAnimations(),
     provideHttpClient(withInterceptors([loadingInterceptor, authInterceptor, apiErrorInterceptor])),
     importProvidersFrom(MatSnackBarModule),
-    { provide: API_BASE_URL, useValue: '' },
+    { provide: API_BASE_URL, useValue: '/api' },
   ],
 };

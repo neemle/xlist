@@ -33,6 +33,22 @@ describe(ItemsApiService.name, () => {
     req.flush([]);
   });
 
+  it('createItem() posts text and count to /lists/:id/items', () => {
+    service.createItem('list-1', 'Milk', 2).subscribe();
+    const req = httpMock.expectOne('http://api.test/lists/list-1/items');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ text: 'Milk', count: 2 });
+    req.flush({ id: 'i1', listId: 'list-1', text: 'Milk', count: 2, isChecked: false, createdAt: '', updatedAt: '' });
+  });
+
+  it('updateItem() supports updating count', () => {
+    service.updateItem('i1', { count: 5 }).subscribe();
+    const req = httpMock.expectOne('http://api.test/items/i1');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ count: 5 });
+    req.flush({ id: 'i1', listId: 'list-1', text: 'Milk', count: 5, isChecked: false, createdAt: '', updatedAt: '' });
+  });
+
   it('extractToTemplate() posts to /items/extract-to-template', () => {
     service.extractToTemplate({ itemIds: ['a'], title: 'T' }).subscribe();
     const req = httpMock.expectOne('http://api.test/items/extract-to-template');
@@ -49,4 +65,3 @@ describe(ItemsApiService.name, () => {
     req.flush({ id: 'l', title: 'L', isTemplate: false, createdAt: '', updatedAt: '' });
   });
 });
-

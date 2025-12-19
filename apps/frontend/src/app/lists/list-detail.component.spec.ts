@@ -50,6 +50,7 @@ describe(ListDetailComponent.name, () => {
     fixture.detectChanges();
 
     fixture.componentInstance.newItemControl.setValue('Milk');
+    fixture.componentInstance.newItemCountControl.setValue(2);
     fixture.detectChanges();
 
     const root: unknown = fixture.nativeElement;
@@ -69,21 +70,109 @@ describe(ListDetailComponent.name, () => {
     expect(submitEvent.defaultPrevented).toBe(true);
 
     const createReq = httpMock.expectOne((req) => req.method === 'POST' && req.url === 'http://api.test/lists/list-1/items');
-    expect(createReq.request.body).toEqual({ text: 'Milk' });
-    createReq.flush({ id: 'i1', listId: 'list-1', text: 'Milk', isChecked: false, createdAt: '', updatedAt: '' });
+    expect(createReq.request.body).toEqual({ text: 'Milk', count: 2 });
+    createReq.flush({ id: 'i1', listId: 'list-1', text: 'Milk', count: 2, isChecked: false, createdAt: '', updatedAt: '' });
 
     const refreshedReq = httpMock.expectOne((req) => req.method === 'GET' && req.url === 'http://api.test/lists/list-1/items');
     const items: ApiListItem[] = [
-      { id: 'i1', listId: 'list-1', text: 'Milk', isChecked: false, createdAt: '', updatedAt: '' },
+      { id: 'i1', listId: 'list-1', text: 'Milk', count: 2, isChecked: false, createdAt: '', updatedAt: '' },
     ];
     refreshedReq.flush(items);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.newItemControl.value).toBe('');
+    expect(fixture.componentInstance.newItemCountControl.value).toBe(1);
     const itemText: Element | null = root.querySelector('.item-text');
     expect(itemText instanceof HTMLElement).toBe(true);
     if (itemText instanceof HTMLElement) {
       expect(itemText.textContent?.trim()).toBe('Milk');
+    }
+  });
+
+  it('right-aligns the count field in list view mode', () => {
+    const fixture = TestBed.createComponent(ListDetailComponent);
+    fixture.componentInstance.list.set({ id: 'list-1', title: 'My List', isTemplate: false, createdAt: '', updatedAt: '' });
+    fixture.componentInstance.items.set([
+      { id: 'i1', listId: 'list-1', text: 'Eggs', count: 1, isChecked: false, createdAt: '', updatedAt: '' },
+      {
+        id: 'i2',
+        listId: 'list-1',
+        text: 'Longer item name to verify alignment',
+        count: 12,
+        isChecked: false,
+        createdAt: '',
+        updatedAt: '',
+      },
+    ]);
+    fixture.detectChanges();
+
+    const root: unknown = fixture.nativeElement;
+    expect(root instanceof HTMLElement).toBe(true);
+    if (!(root instanceof HTMLElement)) {
+      throw new Error('Expected root HTMLElement');
+    }
+
+    const itemRows = Array.from(root.querySelectorAll('.item-row'));
+    expect(itemRows.length).toBe(2);
+
+    for (const row of itemRows) {
+      if (!(row instanceof HTMLElement)) {
+        throw new Error('Expected item row HTMLElement');
+      }
+
+      const spacer: Element | null = row.querySelector('.spacer');
+      expect(spacer instanceof HTMLSpanElement).toBe(true);
+      if (!(spacer instanceof HTMLSpanElement)) {
+        throw new Error('Expected spacer span');
+      }
+
+      const countField: Element | null = row.querySelector('.item-count');
+      expect(countField instanceof HTMLElement).toBe(true);
+      if (!(countField instanceof HTMLElement)) {
+        throw new Error('Expected count field element');
+      }
+
+      const countFieldMarginTop = Number.parseFloat(window.getComputedStyle(countField).marginTop);
+      expect(Number.isFinite(countFieldMarginTop)).toBeTrue();
+      expect(countFieldMarginTop).toBeCloseTo(5, 0);
+
+      expect(spacer.nextElementSibling).toBe(countField);
+
+      const countInput: Element | null = row.querySelector('input[aria-label="Count needed"]');
+      expect(countInput instanceof HTMLInputElement).toBe(true);
+      if (!(countInput instanceof HTMLInputElement)) {
+        throw new Error('Expected count input');
+      }
+
+      const listItem: Element | null = row.closest('mat-list-item');
+      expect(listItem instanceof HTMLElement).toBe(true);
+      if (!(listItem instanceof HTMLElement)) {
+        throw new Error('Expected mat-list-item container');
+      }
+
+      const listItemHeight = Number.parseFloat(window.getComputedStyle(listItem).height);
+      expect(Number.isFinite(listItemHeight)).toBeTrue();
+      expect(listItemHeight).toBeGreaterThan(55);
+
+      const labels = Array.from(countField.querySelectorAll('label'));
+      let countLabel: HTMLElement | null = null;
+      for (const label of labels) {
+        if (label instanceof HTMLElement && label.textContent?.trim() === 'Count') {
+          countLabel = label;
+          break;
+        }
+      }
+      expect(countLabel instanceof HTMLElement).toBe(true);
+      if (!(countLabel instanceof HTMLElement)) {
+        throw new Error('Expected count label');
+      }
+
+      const labelRect = countLabel.getBoundingClientRect();
+      const itemRect = listItem.getBoundingClientRect();
+      expect(labelRect.top + 0.5 >= itemRect.top).toBeTrue();
+      expect(labelRect.bottom <= itemRect.bottom + 0.5).toBeTrue();
+
+      expect(window.getComputedStyle(countInput).textAlign).toBe('right');
     }
   });
 

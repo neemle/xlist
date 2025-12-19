@@ -20,8 +20,8 @@ export interface ApiListItem {
   id: string;
   listId: string;
   text: string;
+  count: number;
   isChecked: boolean;
   createdAt: string;
   updatedAt: string;
 }
-

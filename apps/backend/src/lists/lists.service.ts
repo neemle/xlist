@@ -92,6 +92,7 @@ export class ListsService {
         itemsRepo.create({
           listId: savedTemplate.id,
           text: item.text,
+          count: item.count,
           isChecked: false,
         }),
       );
@@ -149,6 +150,7 @@ export class ListsService {
         itemsRepo.create({
           listId: savedList.id,
           text: item.text,
+          count: item.count,
           isChecked: false,
         }),
       );

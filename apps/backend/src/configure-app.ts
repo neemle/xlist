@@ -6,6 +6,8 @@ import { existsSync } from 'fs';
 import { join } from 'path';
 
 export function configureApp(app: NestExpressApplication): void {
+  app.setGlobalPrefix('api');
+
   const publicPath = join(process.cwd(), 'public');
   const indexPath = join(publicPath, 'index.html');
 
@@ -17,6 +19,8 @@ export function configureApp(app: NestExpressApplication): void {
       }
 
       const isApiPath =
+        req.path === '/api' ||
+        req.path.startsWith('/api/') ||
         req.path === '/auth' ||
         req.path.startsWith('/auth/') ||
         req.path === '/lists' ||
@@ -67,10 +71,9 @@ export function configureApp(app: NestExpressApplication): void {
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('docs', app, document, {
+  SwaggerModule.setup('api/docs', app, document, {
     swaggerOptions: {
       persistAuthorization: true,
     },
   });
 }
-

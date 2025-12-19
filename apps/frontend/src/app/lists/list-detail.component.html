@@ -52,7 +52,11 @@
       <mat-label>New item</mat-label>
       <input matInput [formControl]="newItemControl" placeholder="Add an item" />
     </mat-form-field>
-    <button mat-flat-button color="primary" type="submit" [disabled]="newItemControl.invalid || adding()">
+    <mat-form-field appearance="outline" class="new-item-count">
+      <mat-label>Count</mat-label>
+      <input matInput type="number" [formControl]="newItemCountControl" min="1" step="1" />
+    </mat-form-field>
+    <button mat-flat-button color="primary" type="submit" [disabled]="newItemControl.invalid || newItemCountControl.invalid || adding()">
       {{ adding() ? 'Adding…' : 'Add' }}
     </button>
   </form>
@@ -72,27 +76,42 @@
               ></mat-checkbox>
             }
 
-            <mat-checkbox
-              [checked]="item.isChecked"
-              (change)="setChecked(item, $event.checked)"
-              aria-label="Checked"
-            ></mat-checkbox>
+	            <mat-checkbox
+	              [checked]="item.isChecked"
+	              (change)="setChecked(item, $event.checked)"
+	              aria-label="Checked"
+	            ></mat-checkbox>
 
-            <span class="item-text" [class.checked]="item.isChecked">{{ item.text }}</span>
+	            <span class="item-text" [class.checked]="item.isChecked">{{ item.text }}</span>
 
-            <span class="spacer"></span>
+	            <span class="spacer"></span>
 
-            <button mat-icon-button (click)="editItem(item)" aria-label="Edit" matTooltip="Edit">
-              <mat-icon>edit</mat-icon>
-            </button>
-            <button mat-icon-button (click)="deleteItem(item)" aria-label="Delete" matTooltip="Delete">
-              <mat-icon>delete</mat-icon>
-            </button>
-          </div>
-        </mat-list-item>
-      }
-    </mat-list>
-  }
+	            <mat-form-field appearance="outline" class="item-count" subscriptSizing="dynamic">
+	              <mat-label>Count</mat-label>
+	              <input
+	                #countInput
+	                matInput
+	                type="number"
+	                [value]="item.count"
+	                min="1"
+	                step="1"
+	                aria-label="Count needed"
+	                [disabled]="multiSelectMode()"
+	                (change)="setCount(item, countInput.value)"
+	              />
+	            </mat-form-field>
+
+	            <button mat-icon-button (click)="editItem(item)" aria-label="Edit" matTooltip="Edit">
+	              <mat-icon>edit</mat-icon>
+	            </button>
+	            <button mat-icon-button (click)="deleteItem(item)" aria-label="Delete" matTooltip="Delete">
+	              <mat-icon>delete</mat-icon>
+	            </button>
+	          </div>
+	        </mat-list-item>
+	      }
+	    </mat-list>
+	  }
 } @else {
   <p class="empty">Loading…</p>
 }

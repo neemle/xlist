@@ -1,4 +1,5 @@
 import { Init1700000000000 } from './migrations/1700000000000-Init';
+import { AddCountToListItems1700000000001 } from './migrations/1700000000001-AddCountToListItems';
 
 export interface BuildTypeOrmOptionsInput {
   database: string;
@@ -20,10 +21,9 @@ export function buildTypeOrmOptions(input: BuildTypeOrmOptionsInput): SqliteType
     type: 'sqlite',
     database: input.database,
     entities: input.entities,
-    migrations: [Init1700000000000],
+    migrations: [Init1700000000000, AddCountToListItems1700000000001],
     migrationsRun: true,
     synchronize: false,
     logging: false,
   };
 }
-

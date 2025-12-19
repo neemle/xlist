@@ -169,7 +169,7 @@ describe('docker fullstack (e2e)', () => {
       const email = `docker-${Date.now()}@example.com`;
       const password = 'password-123';
 
-      const registerRes = await fetch(`${baseUrl}/auth/register`, {
+      const registerRes = await fetch(`${baseUrl}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -179,13 +179,18 @@ describe('docker fullstack (e2e)', () => {
       const registerBody: unknown = await registerRes.json();
       const { accessToken } = readAuthResponse(registerBody);
 
-      const listsRes = await fetch(`${baseUrl}/lists?isTemplate=0`, {
+      const listsRes = await fetch(`${baseUrl}/api/lists?isTemplate=0`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
 
       expect(listsRes.status).toBe(200);
       const listsBody: unknown = await listsRes.json();
       expect(Array.isArray(listsBody)).toBe(true);
+
+      const docsRes = await fetch(`${baseUrl}/api/docs`, { headers: { Accept: 'text/html' } });
+      expect(docsRes.status).toBe(200);
+      const docsHtml = await docsRes.text();
+      expect(docsHtml.toLowerCase().includes('swagger')).toBe(true);
     } finally {
       await runCommand('docker', ['stop', containerName], repoRoot);
       await runCommand('docker', ['image', 'rm', '-f', tag], repoRoot);

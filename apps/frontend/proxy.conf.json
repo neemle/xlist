@@ -1,18 +1,7 @@
 {
-  "/auth": {
-    "target": "http://localhost:3000",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/lists": {
-    "target": "http://localhost:3000",
-    "secure": false,
-    "changeOrigin": true
-  },
-  "/items": {
+  "/api": {
     "target": "http://localhost:3000",
     "secure": false,
     "changeOrigin": true
   }
 }
-

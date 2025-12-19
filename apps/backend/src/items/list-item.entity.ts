@@ -24,6 +24,9 @@ export class ListItemEntity {
   @Column({ type: 'varchar' })
   text!: string;
 
+  @Column({ type: 'integer', default: 1 })
+  count!: number;
+
   @Column({ name: 'is_checked', type: 'boolean', default: false })
   isChecked!: boolean;
 
@@ -33,4 +36,3 @@ export class ListItemEntity {
   @UpdateDateColumn({ name: 'updated_at', type: 'datetime' })
   updatedAt!: Date;
 }
-

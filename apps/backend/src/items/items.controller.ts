@@ -22,7 +22,7 @@ export class ItemsController {
     @Param('listId', new ParseUUIDPipe()) listId: string,
     @Body() body: CreateListItemDto,
   ): Promise<ListItemEntity> {
-    return this.itemsService.create(user.id, listId, body.text);
+    return this.itemsService.create(user.id, listId, body.text, body.count);
   }
 
   @Get('lists/:listId/items')
@@ -39,9 +39,12 @@ export class ItemsController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() body: UpdateListItemDto,
   ): Promise<ListItemEntity> {
-    const input: { text?: string; isChecked?: boolean } = {};
+    const input: { text?: string; isChecked?: boolean; count?: number } = {};
     if (body.text !== undefined) {
       input.text = body.text;
+    }
+    if (body.count !== undefined) {
+      input.count = body.count;
     }
     if (body.isChecked !== undefined) {
       input.isChecked = body.isChecked;

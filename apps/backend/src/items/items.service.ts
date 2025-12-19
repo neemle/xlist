@@ -12,7 +12,7 @@ export class ItemsService {
     private readonly dataSource: DataSource,
   ) {}
 
-  async create(userId: string, listId: string, text: string): Promise<ListItemEntity> {
+  async create(userId: string, listId: string, text: string, count: number | undefined): Promise<ListItemEntity> {
     const list = await this.listsRepository.findOne({ where: { id: listId, userId } });
     if (!list) {
       throw new NotFoundException('List not found');
@@ -20,6 +20,7 @@ export class ItemsService {
     const item = this.itemsRepository.create({
       listId: list.id,
       text: text.trim(),
+      count: typeof count === 'number' ? count : 1,
       isChecked: false,
     });
     return this.itemsRepository.save(item);
@@ -33,7 +34,11 @@ export class ItemsService {
     return this.itemsRepository.find({ where: { listId: list.id }, order: { updatedAt: 'DESC' } });
   }
 
-  async update(userId: string, itemId: string, input: { text?: string; isChecked?: boolean }): Promise<ListItemEntity> {
+  async update(
+    userId: string,
+    itemId: string,
+    input: { text?: string; isChecked?: boolean; count?: number },
+  ): Promise<ListItemEntity> {
     const item = await this.itemsRepository
       .createQueryBuilder('item')
       .innerJoin('item.list', 'list')
@@ -47,6 +52,9 @@ export class ItemsService {
 
     if (typeof input.text === 'string') {
       item.text = input.text.trim();
+    }
+    if (typeof input.count === 'number') {
+      item.count = input.count;
     }
     if (typeof input.isChecked === 'boolean') {
       item.isChecked = input.isChecked;
@@ -112,7 +120,7 @@ export class ItemsService {
       const savedTemplate = await listsRepo.save(template);
 
       const clonedItems = items.map((item) =>
-        itemsRepo.create({ listId: savedTemplate.id, text: item.text, isChecked: false }),
+        itemsRepo.create({ listId: savedTemplate.id, text: item.text, count: item.count, isChecked: false }),
       );
       await itemsRepo.save(clonedItems);
 
